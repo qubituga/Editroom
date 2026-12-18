@@ -1,6 +1,8 @@
 <p align="left"><img src="docs/readme-icon.png" width="108" alt="Editroom icon"></p>
 
-# Editroom
+# 诺剪 NuoCut
+
+Fork of [Editroom](https://github.com/robbietilton/Editroom) by Robbie Tilton (MIT), with Simplified Chinese / English bilingual UI.
 
 Fast and powerful video editing for Mac. Free, open source, and always yours.
 
