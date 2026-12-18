@@ -290,19 +290,6 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-			isa = XCRemoteSwiftPackageReference;
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.6.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-			isa = XCSwiftPackageProductDependency;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = CA0000000000000000000009 /* Project object */;
 }
