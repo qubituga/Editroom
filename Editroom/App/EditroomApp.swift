@@ -233,7 +233,7 @@ struct EditroomApp: App {
     }
 
     var body: some Scene {
-        Window("Editroom", id: "main") {
+        Window("诺剪 NuoCut", id: "main") {
             WindowRoot(workspace: workspace)
                 .frame(minWidth: 1080, minHeight: 680)
         }
@@ -241,7 +241,7 @@ struct EditroomApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button("About Editroom") { AboutPanel.show() }
+                Button("About NuoCut") { AboutPanel.show() }
                 Button("Check for Updates…") { Updates.shared.check() }
             }
             CommandGroup(replacing: .newItem) {

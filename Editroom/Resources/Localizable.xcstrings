@@ -239,23 +239,6 @@
         }
       }
     },
-    "About Editroom": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About Editroom"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关于 Editroom"
-          }
-        }
-      }
-    },
     "Add %@ Track": {
       "extractionState": "manual",
       "localizations": {
@@ -8293,6 +8276,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "↳  快速预览时，从此处播放"
+          }
+        }
+      }
+    },
+    "About NuoCut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About NuoCut"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于诺剪 NuoCut"
           }
         }
       }

@@ -200,16 +200,17 @@ final class AgentConnect: ObservableObject {
     /// A small script that starts Editroom's connection program, finding Editroom even if it has moved.
     /// `from` tells Editroom which app is calling (so a disconnected one can be turned away).
     static func launcherScript(from: String = "") -> String {
-        let binary = Bundle.main.executableURL?.path ?? "/Applications/Editroom.app/Contents/MacOS/Editroom"
+        let binary = Bundle.main.executableURL?.path ?? "/Applications/NuoCut.app/Contents/MacOS/NuoCut"
+        let exeName = Bundle.main.executableURL?.lastPathComponent ?? "NuoCut"
         return """
         #!/bin/sh
         # Starts Editroom's connection for AI apps (Claude, ChatGPT's Codex).
         app=\(shellQuote(binary))
         if [ ! -x "$app" ]; then
           found=$(/usr/bin/mdfind 'kMDItemCFBundleIdentifier == "\(editroomBundleID)"' | /usr/bin/head -n 1)
-          [ -n "$found" ] && app="$found/Contents/MacOS/Editroom"
+          [ -n "$found" ] && app="$found/Contents/MacOS/\(exeName)"
         fi
-        [ -x "$app" ] || app="/Applications/Editroom.app/Contents/MacOS/Editroom"
+        [ -x "$app" ] || app="/Applications/NuoCut.app/Contents/MacOS/NuoCut"
         exec "$app" --mcp\(from.isEmpty ? "" : " --from \(from)")
 
         """
@@ -328,7 +329,7 @@ final class AgentConnect: ObservableObject {
         var manifest: [String: Any] = [
             "manifest_version": "0.3",
             "name": "editroom",
-            "display_name": "Editroom",
+            "display_name": "诺剪 NuoCut",
             "version": Self.semver(version),
             "description": "Edit your videos in Editroom: cut, trim, arrange, grade, add titles and music.",
             "long_description": "Lets Claude edit in Editroom, the video editor on your Mac. Claude gets its own cursor in Editroom, so you can watch every edit, and each one can be undone. Editroom opens by itself when Claude needs it.",
