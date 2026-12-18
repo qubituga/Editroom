@@ -61,7 +61,7 @@ struct SettingsView: View {
         return Button { tabKey = item.key } label: {
             VStack(spacing: 3) {
                 Image(systemName: item.symbol).font(.system(size: 20)).frame(width: 28, height: 26)
-                Text(item.rawValue).font(.system(size: 13))
+                Text(item.rawValue.localized).font(.system(size: 13))
             }
             .foregroundStyle(selected ? Theme.text : Theme.textDim)
             .padding(.horizontal, 10)
@@ -81,7 +81,7 @@ private struct PageTitle: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
-        Text(text)
+        Text(text.localized)
             .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(Theme.text)
             .padding(.top, 4)
@@ -92,7 +92,7 @@ private struct PageTitle: View {
 private struct SectionLabel: View {
     let text: String
     var body: some View {
-        Text(text.uppercased()).font(Theme.label()).kerning(1.4).foregroundStyle(Theme.textFaint)
+        Text(text.localizedUppercased).font(Theme.label()).kerning(1.4).foregroundStyle(Theme.textFaint)
     }
 }
 
@@ -219,7 +219,7 @@ private struct SettingsSection<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(title.uppercased())
+            Text(title.localizedUppercased)
                 .font(Theme.label())
                 .kerning(1.5)
                 .foregroundStyle(Theme.textFaint)
@@ -246,8 +246,8 @@ private struct SettingsRow<Control: View>: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13)).foregroundStyle(Theme.text)
-                if let detail { Text(detail).font(.system(size: 11)).foregroundStyle(Theme.textDim) }
+                Text(title.localized).font(.system(size: 13)).foregroundStyle(Theme.text)
+                if let detail { Text(detail.localized).font(.system(size: 11)).foregroundStyle(Theme.textDim) }
             }
             Spacer(minLength: 0)
             control
@@ -267,7 +267,7 @@ private struct SegmentedChoice<Value: Hashable>: View {
         HStack(spacing: 0) {
             ForEach(options, id: \.0) { value, name in
                 Button { selection = value } label: {
-                    Text(name)
+                    Text(name.localized)
                         .font(mono ? Theme.mono(11.5) : .system(size: 12))
                         .foregroundStyle(selection == value ? Theme.text : Theme.textDim)
                         .padding(.horizontal, 11)
@@ -314,7 +314,7 @@ private struct ThemeChoice: View {
                     .padding(3)
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .strokeBorder(selected ? Theme.accent : (hovering ? Theme.ink.opacity(0.25) : .clear), lineWidth: 2))
-                Text(theme.name)
+                Text(theme.name.localized)
                     .font(.system(size: 11.5, weight: selected ? .semibold : .regular))
                     .foregroundStyle(selected ? Theme.text : Theme.textDim)
             }
@@ -541,7 +541,7 @@ private struct ShortcutRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(action.title)
+            Text(action.title.localized)
                 .font(.system(size: 12.5))
                 .foregroundStyle(Theme.text)
             if keys.isChanged(action) {
@@ -574,7 +574,7 @@ private struct ShortcutRow: View {
             Button("Change Shortcut") { recorder.start(action) }
             Button("Remove Shortcut") { keys.clear(action) }
                 .disabled(keys.combos(action).isEmpty)
-            Button("Restore Default (\(action.defaults.map(\.display).joined(separator: ", ")))") { keys.reset(action) }
+            Button("Restore Default (%@)".localizedFormat(action.defaults.map(\.display).joined(separator: ", "))) { keys.reset(action) }
                 .disabled(!keys.isChanged(action))
         }
     }
@@ -583,7 +583,7 @@ private struct ShortcutRow: View {
 private struct KeyCap: View {
     let text: String
     var body: some View {
-        Text(text)
+        Text(text.localized)
             .font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(Theme.text)
             .padding(.horizontal, 7)
@@ -638,7 +638,7 @@ private struct MagicSettings: View {
                         }
                     }
                     .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.field))
-                    Text("Connected apps use your own plan with each app; no API key needed. Disconnecting stops Editroom answering that app, for Magic and for edits you ask for in the app.")
+                    Text("Connected apps use your own plan with each app; no API key needed. Disconnecting stops NuoCut answering that app, for Magic and for edits you ask for in the app.")
                         .font(.system(size: 11))
                         .foregroundStyle(Theme.textFaint)
                         .fixedSize(horizontal: false, vertical: true)
@@ -646,10 +646,10 @@ private struct MagicSettings: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     SectionLabel(text: "Editing from other apps")
-                    ToggleRow(title: "Let AI apps edit in Editroom",
+                    ToggleRow(title: "Let AI apps edit in NuoCut",
                               note: server.enabled
-                                ? "On: connected apps can edit here, with their own cursor, and every change can be undone. Only apps on this Mac can reach Editroom."
-                                : "Off: no app can reach Editroom, and Magic only makes quick cuts on this Mac.",
+                                ? "On: connected apps can edit here, with their own cursor, and every change can be undone. Only apps on this Mac can reach NuoCut."
+                                : "Off: no app can reach NuoCut, and Magic only makes quick cuts on this Mac.",
                               isOn: $server.enabled)
                     OwnAgentRow(enabled: server.enabled)
                     if let problem = server.problem, server.enabled {
@@ -690,13 +690,13 @@ private struct OwnAgentRow: View {
     @State private var copied = false
 
     private var prompt: String {
-        let launcher = Bundle.main.executablePath ?? "/Applications/Editroom.app/Contents/MacOS/Editroom"
+        let launcher = Bundle.main.executablePath ?? "/Applications/诺剪 NuoCut.app/Contents/MacOS/NuoCut"
         return """
-        Connect to Editroom, the video editor on my Mac, and edit only through its MCP tools (never screenshots or clicks). \
-        Its MCP server runs as the command "\(launcher)" with the argument --mcp (stdio; it opens Editroom when needed), \
-        or at \(MCPServer.endpoint) (Streamable HTTP) while Editroom is open. Add it to your MCP settings as "editroom" \
+        Connect to NuoCut, the video editor on my Mac, and edit only through its MCP tools (never screenshots or clicks). \
+        Its MCP server runs as the command "\(launcher)" with the argument --mcp (stdio; it opens NuoCut when needed), \
+        or at \(MCPServer.endpoint) (Streamable HTTP) while NuoCut is open. Add it to your MCP settings as "editroom" \
         (or use the entry if it's already there). Until its tools appear in a new session, call the address directly. \
-        Then call get_project and list_media, and follow the instructions Editroom sends when you connect.
+        Then call get_project and list_media, and follow the instructions NuoCut sends when you connect.
         """
     }
 
@@ -718,7 +718,7 @@ private struct OwnAgentRow: View {
                 // Always as wide as "Copy Prompt", so the note beside it doesn't rewrap when it says "Copied".
                 ZStack {
                     Text("Copy Prompt").hidden()
-                    Text(copied ? "Copied" : "Copy Prompt")
+                    Text((copied ? "Copied" : "Copy Prompt").localized)
                 }
             }
             .controlSize(.small)
@@ -740,8 +740,8 @@ private struct ToggleRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
-                Text(note)
+                Text(title.localized).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                Text(note.localized)
                     .font(.system(size: 11.5))
                     .foregroundStyle(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
@@ -789,7 +789,7 @@ private struct AIRow: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(tab.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text(tab.name.localized).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
                     if tab.kind != nil { badge }
                 }
                 detail
@@ -814,7 +814,7 @@ private struct AIRow: View {
         if state == .connected {
             Circle().fill(Color(hex: 0x7FC48A)).frame(width: 7, height: 7).help("Connected")
         } else {
-            Text(state == .missing ? "Not on this Mac" : "Not connected")
+            Text((state == .missing ? "Not on this Mac" : "Not connected").localized)
                 .font(.system(size: 10.5, weight: .semibold))
                 .foregroundStyle(Theme.textDim)
                 .padding(.horizontal, 7)
@@ -845,10 +845,10 @@ private struct AIRow: View {
                         if let url = URL(string: "https://antigravity.google/product/antigravity-cli") { NSWorkspace.shared.open(url) }
                     }
                 case .connected:
-                    note("Through \(via) ·")
+                    note("Through %@ ·".localizedFormat(via))
                     link("Disconnect") { connect.disconnect(kind == .claude && connect.states[.claude] != .connected ? .claudeCode : kind.app) }
                 case .ready:
-                    note("Uses your \(kind == .gemini ? "Google" : kind.name) plan through \(via) ·")
+                    note("Uses your %@ plan through %@ ·".localizedFormat(kind == .gemini ? "Google" : kind.name, via))
                     link("Connect") {
                         // Connecting an app means letting AI apps in.
                         if !MCPServer.shared.enabled { MCPServer.shared.enabled = true }
@@ -862,12 +862,12 @@ private struct AIRow: View {
     }
 
     private func note(_ s: String) -> some View {
-        Text(s).font(.system(size: 11.5)).foregroundStyle(Theme.textDim).lineLimit(1)
+        Text(s.localized).font(.system(size: 11.5)).foregroundStyle(Theme.textDim).lineLimit(1)
     }
 
     private func link(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.text).underline()
+            Text(title.localized).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.text).underline()
         }
         .buttonStyle(.plain)
     }
@@ -933,7 +933,7 @@ private struct UpdateSettings: View {
         @ViewBuilder let content: Content
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
+                Text(title.localized).font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.text)
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -947,7 +947,7 @@ private struct UpdateSettings: View {
         let value: String
         var body: some View {
             HStack(spacing: 8) {
-                Text(name).foregroundStyle(Theme.textDim)
+                Text(name.localized).foregroundStyle(Theme.textDim)
                 Text(value).foregroundStyle(Theme.text).textSelection(.enabled)
             }
             .font(.system(size: 12.5))

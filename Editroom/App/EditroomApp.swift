@@ -179,9 +179,9 @@ enum AboutPanel {
             if let link { attributes[.link] = URL(string: link) }
             credits.append(NSAttributedString(string: text, attributes: attributes))
         }
-        add("Uses ")
+        add("Uses ".localized)
         add("FFmpeg", link: "https://ffmpeg.org")
-        add(", licensed under the ")
+        add(", licensed under the ".localized)
         add("LGPL 2.1", link: "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html")
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
         NSApp.activate()
@@ -317,7 +317,7 @@ struct EditroomApp: App {
                 Divider()
                 Button("Add Text") { model.addAtPlayhead(.text) }.keyboardShortcut(keys.menu(.addText))
                 Button("Add Solid") { model.addAtPlayhead(.solid) }
-                Button(model.captionsMenuTitle) { model.captionsFromMenu() }
+                Button(model.captionsMenuTitle.localized) { model.captionsFromMenu() }
                     .disabled(!model.canCaption)
                 Divider()
                 Button("Add Video Track") { model.addTrack(.video) }

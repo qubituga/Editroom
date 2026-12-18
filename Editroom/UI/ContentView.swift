@@ -82,7 +82,7 @@ struct ContentView: View {
         .alert("Import", isPresented: Binding(get: { model.importError != nil }, set: { if !$0 { model.importError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(model.importError ?? "")
+            Text((model.importError ?? "").localized)
         }
         .onAppear {
             KeyCommands.install()
@@ -383,7 +383,7 @@ struct MagicButton: View {
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Theme.text)
             }
-            Text(text)
+            Text(text.localized)
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(Theme.text)
         }
@@ -394,7 +394,7 @@ struct MagicButton: View {
             // Right-aligned, so it grows to the left, away from the button.
             // Kept at its own size (long ones cut short by hand): in the toolbar, anything that can
             // shrink is shrunk, and the button must never be.
-            Text(Self.clipped(status ?? ""))
+            Text(Self.clipped((status ?? "").localized))
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text.opacity(0.6))
                 .monospacedDigit()
@@ -460,8 +460,8 @@ struct MagicButton: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             connections.refresh()
         }
-        .help(working ? "Stop Magic (esc)" : !hasMedia ? "Import some clips first"
-              : "Magic: have Claude or ChatGPT edit, or make a quick cut")
+        .help((working ? "Stop Magic (esc)" : !hasMedia ? "Import some clips first"
+              : "Magic: have Claude or ChatGPT edit, or make a quick cut").localized)
         // One popover: what to make, or what the AI said when it finished.
         .popover(isPresented: Binding(get: { ai.asking || ai.note != nil },
                                       set: { if !$0 { ai.asking = false; ai.note = nil } }), arrowEdge: .bottom) {

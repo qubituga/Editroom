@@ -27,7 +27,7 @@ struct ExportProgressPill: View {
                     Capsule().fill(Theme.accent).frame(width: max(4, 72 * queue.progress))
                 }
                 .frame(width: 72, height: 4)
-                Text(status(current))
+                Text(status(current).localized)
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.text)
             } else if queue.items.contains(where: { if case .failed = $0.status { return true }; return false }) {
@@ -54,7 +54,7 @@ struct ExportProgressPill: View {
     private func status(_ item: ExportQueue.Item) -> String {
         let pct = "\(Int(queue.progress * 100))%"
         guard let left = queue.timeLeft else { return pct }
-        return pct + "  ·  " + Timecode.short(left) + " left"
+        return pct + "  ·  " + "%@ left".localizedFormat(Timecode.short(left))
     }
 }
 
@@ -70,7 +70,7 @@ private struct ExportList: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name).font(.system(size: 11.5, weight: .medium)).foregroundStyle(Theme.text)
                             .lineLimit(1).truncationMode(.middle)
-                        Text(detail(item)).font(.system(size: 10)).foregroundStyle(Theme.textFaint).lineLimit(2)
+                        Text(detail(item).localized).font(.system(size: 10)).foregroundStyle(Theme.textFaint).lineLimit(2)
                     }
                     Spacer(minLength: 8)
                     switch item.status {
@@ -119,10 +119,10 @@ private struct ExportList: View {
         }
         switch item.status {
         case .running: return kind + " · \(Int(queue.progress * 100))%"
-        case .waiting: return kind + " · waiting"
-        case .done: return kind + " · " + (item.loudnessNote ?? "done")
+        case .waiting: return kind + " · " + "waiting".localized
+        case .done: return kind + " · " + (item.loudnessNote ?? "done".localized)
         case .failed(let m): return m
-        case .cancelled: return kind + " · cancelled"
+        case .cancelled: return kind + " · " + "cancelled".localized
         }
     }
 }

@@ -54,7 +54,7 @@ struct MagicPopover: View {
                 }
             } else if kind == .claude, connections.states[.claude] == .waiting {
                 Centered(logo: AppLogo(kind: kind, size: 32), chip: AnyView(AIChip(ai: ai, addModel: addModel)), note: "Uses your \(kind == .gemini ? "Google" : kind.name) plan", title: "Finish in the Claude app",
-                         text: "Claude is asking whether to add Editroom. Click Install there and this updates by itself.") {
+                         text: "Claude is asking whether to add NuoCut. Click Install there and this updates by itself.") {
                     HStack(spacing: 8) {
                         PillButton(title: "Cancel", prominent: false) { connections.cancelWaiting() }
                         PillButton(title: "Open Claude again", prominent: false) { connections.reopenClaude() }
@@ -96,7 +96,7 @@ struct MagicPopover: View {
             // Laid out like the AI tabs, with ideas Local can do.
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(hasEdit ? "What should change?" : "What should it make?")
+                    Text((hasEdit ? "What should change?" : "What should it make?").localized)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.text)
                     Spacer()
@@ -235,11 +235,11 @@ private struct Centered<Buttons: View>: View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 logo.padding(.bottom, 7)
-                Text(title)
+                Text(title.localized)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .padding(.bottom, 3)
-                Text(text)
+                Text(text.localized)
                     .font(.system(size: 11.5))
                     .foregroundStyle(Theme.textDim)
                     .multilineTextAlignment(.center)
@@ -312,7 +312,7 @@ private struct PromptForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text(hasEdit ? "What should change?" : "What should it make?")
+                Text((hasEdit ? "What should change?" : "What should it make?").localized)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.text)
                 Spacer()
@@ -524,7 +524,7 @@ private struct MenuIcon: View {
 private struct PlanNote: View {
     let text: String
     var body: some View {
-        Text(text)
+        Text(text.localized)
             .font(.system(size: 10.5))
             .foregroundStyle(Theme.textFaint)
             .padding(.leading, 4)
@@ -601,7 +601,7 @@ private struct PromptBox: View {
     private var box: some View {
         ZStack(alignment: .topLeading) {
             if text.isEmpty {
-                Text(placeholder)
+                Text(placeholder.localized)
                     .font(Self.font)
                     .foregroundStyle(Theme.textFaint)
                     .padding(.horizontal, 14)
@@ -872,7 +872,7 @@ private struct MentionList: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer(minLength: 8)
-                        Text(option.detail)
+                        Text(option.detail.localized)
                             .font(.system(size: 11).monospacedDigit())
                             .foregroundStyle(Theme.textFaint)
                             .lineLimit(1)
@@ -900,7 +900,7 @@ private struct ChipLabel: View {
     var body: some View {
         HStack(spacing: 4) {
             if let symbol { Image(systemName: symbol).font(.system(size: 10, weight: .semibold)) }
-            Text(title).font(.system(size: 11, weight: .medium))
+            Text(title.localized).font(.system(size: 11, weight: .medium))
             Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).opacity(0.7)
         }
         .foregroundStyle(Theme.chip)
@@ -929,7 +929,7 @@ private struct AIChip: View {
                     Image(systemName: "apple.logo").font(.system(size: 10.5, weight: .semibold))
                         .offset(y: -1)
                 }
-                Text(title).font(.system(size: 11, weight: .medium))
+                Text(title.localized).font(.system(size: 11, weight: .medium))
                 Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).opacity(0.7)
             }
             .foregroundStyle(Theme.chip)
@@ -1037,7 +1037,7 @@ private struct EffortChip: View {
                 get: { ai.effort(for: kind) },
                 set: { ai.setModel(ai.model(for: kind), effort: $0, for: kind) })) {
                 ForEach(efforts, id: \.self) { e in
-                    Text(MagicAgent.effortName(e)).tag(e)
+                    Text(MagicAgent.effortName(e).localized).tag(e)
                 }
             }
             .pickerStyle(.inline)
@@ -1050,7 +1050,7 @@ private struct EffortChip: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("How hard \(kind.name) thinks: higher is slower and uses more of your plan")
+        .help("How hard %@ thinks: higher is slower and uses more of your plan".localizedFormat(kind.name))
     }
 }
 
@@ -1071,9 +1071,9 @@ struct MagicNoteView: View {
                         .frame(width: 18, height: 18)
                         .offset(y: -1.5)
                 }
-                Text(note.agent?.name ?? "Local").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text)
+                Text(note.agent?.name ?? "Local".localized).font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.text)
                 if !note.detail.isEmpty {
-                    Text(note.detail).font(.system(size: 11)).foregroundStyle(Theme.textFaint)
+                    Text(note.detail.localized).font(.system(size: 11)).foregroundStyle(Theme.textFaint)
                 }
             }
             // AIs write links in Markdown ([CC0](https://…)): shown as links you can click.
@@ -1324,7 +1324,7 @@ enum LocalMagic {
                 state.status = nil
                 MagicThinking.current?.end()
                 let a = EditroomAlert()
-                a.messageText = "Local couldn't read that"
+                a.messageText = "Local couldn't read that".localized
                 a.informativeText = (error as? LocalBrain.Failure)?.message ?? error.localizedDescription
                 a.runModal()
                 return

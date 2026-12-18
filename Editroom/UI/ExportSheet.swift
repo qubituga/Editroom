@@ -145,7 +145,7 @@ struct ExportSheet: View {
                 row("Shape") {
                     SheetMenu(label: settings.shape.label, height: h) {
                         ForEach(ExportSettings.Shape.allCases, id: \.self) { shape in
-                            Button(shape.label) {
+                            Button(shape.label.localized) {
                                 settings.shape = shape
                                 settings.reframe = CGPoint(x: 0.5, y: 0.5)
                             }
@@ -183,7 +183,7 @@ struct ExportSheet: View {
                             Divider()
                         }
                         ForEach(Self.loudnessTargets, id: \.0) { item in
-                            Button(item.0) {
+                            Button(item.0.localized) {
                                 settings.includeAudio = true
                                 settings.loudness = item.1
                             }
@@ -202,7 +202,7 @@ struct ExportSheet: View {
 
     private func row<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         HStack(spacing: 0) {
-            Text(title)
+            Text(title.localized)
                 .font(.system(size: 11.5))
                 .foregroundStyle(SheetStyle.label)
                 .frame(width: 84, alignment: .leading)
@@ -298,7 +298,7 @@ struct ExportSheet: View {
                 xmlSummaryLine("slider.horizontal.3", "Cuts, transforms, speed, dissolves, audio levels\(markers > 0 ? ", \(markers) markers" : "")")
             }
             Spacer(minLength: 0)
-            Text("Editroom-only effects (color grades, voice isolation, equalizers, speed ramps) don't transfer via XML.")
+            Text("NuoCut-only effects (color grades, voice isolation, equalizers, speed ramps) don't transfer via XML.")
                 .font(.system(size: 10.5))
                 .foregroundStyle(SheetStyle.label.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
@@ -315,7 +315,7 @@ struct ExportSheet: View {
                 .font(.system(size: 11))
                 .foregroundStyle(SheetStyle.label)
                 .frame(width: 14)
-            Text(text)
+            Text(text.localized)
                 .font(.system(size: 11.5))
                 .foregroundStyle(SheetStyle.text)
                 .lineLimit(2)
@@ -331,7 +331,7 @@ struct ExportSheet: View {
             if let symbol {
                 Image(systemName: symbol).font(.system(size: 11.5)).foregroundStyle(SheetStyle.label)
             }
-            Text(text).font(.system(size: 11.5)).foregroundStyle(SheetStyle.label).lineLimit(1)
+            Text(text.localized).font(.system(size: 11.5)).foregroundStyle(SheetStyle.label).lineLimit(1)
         }
     }
 
@@ -375,7 +375,7 @@ struct ExportSheet: View {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.directoryURL = folder
-        panel.prompt = "Choose"
+        panel.prompt = "Choose".localized
         if panel.runModal() == .OK, let url = panel.url { folder = url }
     }
 
@@ -392,20 +392,20 @@ struct ExportSheet: View {
         let url = folder.appendingPathComponent(clean + "." + settings.fileExtension)
         if FileManager.default.fileExists(atPath: url.path) {
             let alert = EditroomAlert()
-            alert.messageText = "Replace “\(url.lastPathComponent)”?"
-            alert.informativeText = "A file with this name already exists in \(folder.lastPathComponent)."
-            alert.addButton(withTitle: "Replace")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = "Replace “%@”?".localizedFormat(url.lastPathComponent)
+            alert.informativeText = "A file with this name already exists in %@.".localizedFormat(folder.lastPathComponent)
+            alert.addButton(withTitle: "Replace".localized)
+            alert.addButton(withTitle: "Cancel".localized)
             guard alert.runModal() == .alertFirstButtonReturn else { return }
         }
         model.commitLive()
         let p = model.project
         if settings.format == .wav && !p.clips.contains(where: { $0.kind == .audio }) {
-            failure = "There's no audio on the timeline."
+            failure = "There's no audio on the timeline.".localized
             return
         }
         if settings.format == .fcpxml && p.clips.isEmpty {
-            failure = "There's nothing on the timeline."
+            failure = "There's nothing on the timeline.".localized
             return
         }
         model.setExportTarget(name: clean, directory: folder.path)
@@ -419,7 +419,7 @@ struct ExportSheet: View {
     private var footer: some View {
         HStack(spacing: 10) {
             if let failure {
-                Text(failure)
+                Text(failure.localized)
                     .font(.system(size: 11.5))
                     .foregroundStyle(Color(hex: 0xFF7A6B))
                     .fixedSize(horizontal: false, vertical: true)
@@ -712,7 +712,7 @@ struct PillButton: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
+            Text(title.localized)
                 .font(.system(size: 11.5, weight: .semibold))
                 .foregroundStyle(prominent ? Theme.onText : Theme.text)
                 .padding(.horizontal, large ? 18 : 15)
@@ -761,7 +761,7 @@ private struct SheetMenu<Content: View>: View {
                 if let symbol {
                     Image(systemName: symbol).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.accent)
                 }
-                Text(label).font(.system(size: 11.5, weight: .medium)).foregroundStyle(SheetStyle.text).lineLimit(1)
+                Text(label.localized).font(.system(size: 11.5, weight: .medium)).foregroundStyle(SheetStyle.text).lineLimit(1)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.down").font(.system(size: 8.5, weight: .bold)).foregroundStyle(SheetStyle.text.opacity(0.85))
             }

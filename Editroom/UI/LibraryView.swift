@@ -172,7 +172,7 @@ struct LibraryView: View {
                             }
                         }
                         if shown.isEmpty && folders.isEmpty && (model.incomingFiles.isEmpty || searching) {
-                            Text(search.contains("\"") || search.contains("“") ? "Nothing says \(search)" : "No media matches “\(search)”")
+                            Text(search.contains("\"") || search.contains("“") ? "Nothing says %@".localizedFormat(search) : "No media matches “%@”".localizedFormat(search))
                                 .font(.system(size: 11.5))
                                 .foregroundStyle(Theme.textFaint)
                                 .frame(maxWidth: .infinity)
@@ -265,8 +265,8 @@ private struct SearchField: View {
             Image(systemName: saying ? "text.bubble" : "magnifyingglass")
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(saying ? Theme.text : Theme.textFaint)
-                .help(saying ? "Searching what's said in your clips" : "")
-            TextField(prompt, text: $text)
+                .help(saying ? "Searching what's said in your clips".localized : "")
+            TextField(prompt.localized, text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 11.5))
                 .foregroundStyle(Theme.text)
@@ -392,7 +392,7 @@ private struct AddButton: View {
                 model.dragPayload = payload
                 return NSItemProvider(object: ("editroom:" + (payload == .text ? "text" : "solid")) as NSString)
             }
-            .help(help)
+            .help(help.localized)
     }
 }
 
@@ -430,14 +430,14 @@ private struct AssetActions: ViewModifier {
                 if !offline {
                     // Normally automatic (when Editroom comes back to the front); this is for being sure.
                     let ids = picked && pickedCount > 1 ? model.mediaSelection : [asset.id]
-                    Button(ids.count > 1 ? "Reload \(ids.count) Items from Disk" : "Reload from Disk") {
+                    Button(ids.count > 1 ? "Reload %lld Items from Disk".localizedFormat(ids.count) : "Reload from Disk".localized) {
                         Task { await model.reloadMedia(ids) }
                     }
                 }
                 Divider()
                 // The picked items when this is one of them; otherwise just this one.
                 if picked, pickedCount > 1 {
-                    Button("Delete \(pickedCount) Items") { model.deleteSelected() }
+                    Button("Delete %lld Items".localizedFormat(pickedCount)) { model.deleteSelected() }
                 } else {
                     Button("Delete") { model.removeAssets([asset.id]) }
                 }
@@ -496,7 +496,7 @@ private struct AssetRow: View {
                     .foregroundStyle(hovering || selected || picked ? Theme.text : Theme.textDim)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(detail)
+                Text(detail.localized)
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.textFaint)
                     .lineLimit(1)
@@ -512,7 +512,7 @@ private struct AssetRow: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .help(details)
+        .help(details.localized)
         .modifier(AssetActions(model: model, asset: asset, offline: offline, picked: picked, pickedCount: pickedCount,
                                matchesSequence: matchesSequence))
     }
@@ -600,7 +600,7 @@ private struct SaidLine: View {
 private struct PlaceLine: View {
     let place: String
     var body: some View {
-        Text(place)
+        Text(place.localized)
             .font(.system(size: 10.5))
             .foregroundStyle(Theme.textFaint)
             .lineLimit(1)
@@ -635,7 +635,7 @@ private struct FolderActions: ViewModifier {
                 Divider()
                 // The picked folders and items when this is one of them; otherwise just this folder.
                 if picked, pickedCount > 1 {
-                    Button("Delete \(pickedCount) Items") { model.deleteSelected() }
+                    Button("Delete %lld Items".localizedFormat(pickedCount)) { model.deleteSelected() }
                 } else {
                     Button("Delete Folder") { model.removeFolder(folder) }
                 }
@@ -739,7 +739,7 @@ private struct FolderRow: View {
                     .foregroundStyle(hovering || picked ? Theme.text : Theme.textDim)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Text(missing ? "Missing" : "\(n) item\(n == 1 ? "" : "s")")
+                Text(missing ? "Missing".localized : "%lld items".localizedFormat(n))
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.textFaint)
             }
@@ -790,7 +790,7 @@ private struct MediaTitle: View {
                 .foregroundStyle(Theme.textDim)
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .help(tree.label(folder))
+                .help(tree.label(folder).localized)
         }
     }
 }
@@ -907,7 +907,7 @@ private struct IncomingActions: ViewModifier {
     func body(content: Content) -> some View {
         content.contextMenu {
             let ids = model.incomingSelection.contains(id) ? model.incomingSelection : [id]
-            Button(ids.count > 1 ? "Cancel \(ids.count) Imports" : "Cancel Import") { model.cancelIncoming(ids) }
+            Button(ids.count > 1 ? "Cancel %lld Imports".localizedFormat(ids.count) : "Cancel Import".localized) { model.cancelIncoming(ids) }
         }
     }
 }
